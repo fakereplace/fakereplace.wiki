@@ -11,7 +11,7 @@ class Class1
 {
  protected static int field;
 }
-```java
+```
 After we have deployed we realise that we left off a getter method so we want to replace the class with the following:
 ```
 class Class1
