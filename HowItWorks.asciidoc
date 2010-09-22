@@ -1,4 +1,4 @@
-=Basic Principles=
+= Basic Principles
 
 Fakereplace works by registering a java agent at JVM startup. A java agent is a class the implements `java.lang.instrument.ClassFileTransformer`. This class can do two things:
 
@@ -6,12 +6,12 @@ Fakereplace works by registering a java agent at JVM startup. A java agent is a 
  * modify classes before they get loaded into the java virtual machine
 
 If we modify java classes before they are loaded in a certain way then it is possible to fake the replacement of more than just method bodies. Lets start with a simple example, suppose we have the following class:
-```
+```java
 class Class1
 {
  protected static int field;
 }
-```
+```java
 After we have deployed we realise that we left off a getter method so we want to replace the class with the following:
 ```
 class Class1
@@ -30,7 +30,7 @@ class Class1
 }
 ```
 In order to achieve this transformation we have to modify the original `Class1` as it is loaded so it looks like this:
-```
+```java
 class Class1
 {
   protected static int field;
@@ -42,7 +42,7 @@ class Class1
 }
 ```
 The basic idea is that we are going to take the bytecode from our added `getField` method, assign it a method number, and stick it into our added method, the end result will look something like this:
-```
+```java
 class Class1
 {
   protected static int field;
@@ -76,7 +76,7 @@ In order to make this easier we introduce a proxy object. This object serves sev
  * provides an actual Method object we can return from getMethod and friends
 
 The proxy for the setter looks something like this:
-```
+```java
 public class Proxy1
 {
   public void setField(int param)
@@ -91,11 +91,11 @@ Now any code being loaded into the JVM that refers to `Class1.setField` is chang
 
 We still have not dealt with the reflection API. In order to do this we need to modify classes as they are loaded to point to reflection wrappers, instead of the actual methods. For example 
 
-```
+```java
 Class.getMethods()
 ```
 will get re-written to the static method 
-```
+```java
 ReflectionDelegate.getMethods(Class clazz);
 ```
 This method knows about our added methods, and will return `Method` objects for `Proxy1.setField` and `Proxy0.getField` as well.
@@ -103,26 +103,26 @@ This method knows about our added methods, and will return `Method` objects for 
 An that is how to fake adding a static method to a loaded class. 
 
 
-==Annotations==
+== Annotations
 
 The reflection API is instrumented so all annotation inspection methods go through a fakereplace provided static method. This method is aware of annotations that have been changed and returns the correct data accordingly.
 
-==Static Fields==
+== Static Fields
 
 Create a proxy with the field on it and rewrite all access to the proxies static field. This is the easiest of the lot.
 
-==Instance Fields==
+== Instance Fields
 
 When an object is loaded it will have a Object[] array field added to the class definition. New fields are taken to refer to one of these cells and access to them is re-written accordingly. This is a much more intrusive re-write than the other mentioned, as boxing/unboxing code will have to be added to the middle of a method.
 
  
-==Constructors==
+== Constructors
 
 We need to add a fake constructor call to classes as they are loaded, in a similar manner to virtual methods. However there are a few complications. As the constructor has to call super() or this() in the method body we pick another constructor at random and call it with bogus arguments (0's and nulls). This code is never executed, it is just there to allow the class to pass bytecode verification.
 
 Also we can't use another class for the constructor calls so when we are re-writing access we have to add the code to stuff the parameters in an array into the actual method body.
 
-==Virtual and Interface Methods==
+== Virtual and Interface Methods
 
 These are much harder that the others listed. The basic technique will be the same as for static methods, however we will need to implement some kind of manual vlookup so virtual methods resolve correctly.
 
@@ -132,7 +132,7 @@ If a replaceable class has it superclass loaded at the time the class in loaded 
 
 If the superclass is not available when the class is loaded then the parent object has to be instrumented later. A transformation is registered for the parent object and it is added to the set of classes to be changed. The transform looks like:
 
-```
+```java
 public void someMethod()
 {
   if(this instanceof ChildReplacedClass)
