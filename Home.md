@@ -1,1 +1,1 @@
-Welcome to the fakereplace wiki!
+[[How it works]]
