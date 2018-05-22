@@ -1,6 +1,6 @@
 = Basic Principles
 
-Fakereplace works by registering a java agent at JVM startup. A java agent is a class the implements `java.lang.instrument.ClassFileTransformer`. This class can do two things:
+Fakereplace works by registering a java agent at JVM startup. A java agent is a class that implements `java.lang.instrument.ClassFileTransformer`. This class can do two things:
 
  * replace method bodies of existing classes (but nothing else, it is essentially the same as hotswap).
  * modify classes before they get loaded into the java virtual machine
@@ -35,7 +35,7 @@ class Class1
 {
   protected static int field;
   
-  public static Object __REDEFINED_STATIC_METHOD_(int methodNo, Object[] parameters)
+  public static Object __REDEFINED_STATIC_METHOD__(int methodNo, Object[] parameters)
   {
     return null;
   }
@@ -47,7 +47,7 @@ class Class1
 {
   protected static int field;
   
-  public static Object __REDEFINED_STATIC_METHOD_(int methodNo, Object[] parameters)
+  public static Object __REDEFINED_STATIC_METHOD__(int methodNo, Object[] parameters)
   {
     if(methodNo == 0)
     {
@@ -100,7 +100,7 @@ ReflectionDelegate.getMethods(Class clazz);
 ```
 This method knows about our added methods, and will return `Method` objects for `Proxy1.setField` and `Proxy0.getField` as well.
 
-An that is how to fake adding a static method to a loaded class. 
+And that is how to fake adding a static method to a loaded class. 
 
 
 == Annotations
@@ -124,11 +124,11 @@ Also we can't use another class for the constructor calls so when we are re-writ
 
 == Virtual and Interface Methods
 
-These are much harder that the others listed. The basic technique will be the same as for static methods, however we will need to implement some kind of manual vlookup so virtual methods resolve correctly.
+These are much harder that the others listed. The basic technique will be the same as for static methods, however we will need to implement some kind of manual lookup so virtual methods resolve correctly.
 
 There are two ways of doing this:
 
-If a replaceable class has it superclass loaded at the time the class in loaded loop through all superclass methods and add a dummy method to the class that is being loaded that simply invokes the superclass method.
+If a replaceable class has its superclass loaded at the time the class in loaded loop through all superclass methods and add a dummy method to the class that is being loaded that simply invokes the superclass method.
 
 If the superclass is not available when the class is loaded then the parent object has to be instrumented later. A transformation is registered for the parent object and it is added to the set of classes to be changed. The transform looks like:
 
@@ -141,4 +141,4 @@ public void someMethod()
   }
 ```
 
-These need to be applied in the correct order
+These need to be applied in the correct order.
